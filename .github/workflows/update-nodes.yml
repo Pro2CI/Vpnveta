@@ -1,0 +1,37 @@
+name: Update Free VPN Nodes
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch and verify free nodes
+        run: python scripts/update_nodes.py
+
+      - name: Commit updated free_nodes.txt
+        run: |
+          if [ -z "$(git status --porcelain free_nodes.txt)" ]; then
+            echo "No changes in free_nodes.txt"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add free_nodes.txt
+          git commit -m "chore: auto-update free VPN nodes"
+          git push

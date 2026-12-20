@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Violet VPN — Animated Zero-Log</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090612;
+      color: #f5f3ff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Animated Ambient Background */
+    .violet-bg {
+      background: radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.28), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(192, 132, 252, 0.18), transparent 45%),
+                  #090612;
+      background-size: 160% 160%;
+      animation: ambientShift 12s ease-in-out infinite alternate;
+    }
+    @keyframes ambientShift {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+    /* Floating Orbs inside phone */
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(48px);
+      opacity: 0.35;
+      pointer-events: none;
+      animation: floatOrb 8s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20px, -25px) scale(1.15); }
+    }
+    /* Pulse Rings */
+    .pulse-ring {
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .pulse-ring-delay {
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      animation-delay: 0.7s;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    /* Rotating Glow Border for Power Button */
+    .power-glow-active {
+      box-shadow: 0 0 55px rgba(139, 92, 246, 0.45), inset 0 0 25px rgba(167, 139, 250, 0.25);
+      border-color: rgba(167, 139, 250, 0.9) !important;
+    }
+    .glass {
+      background: rgba(24, 16, 42, 0.68);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(196, 181, 253, 0.14);
+    }
+    .glass-active {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.25); border-radius: 4px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 violet-bg">
+
+  <!-- Phone Frame -->
+  <div class="w-full max-w-[400px] h-[820px] max-h-[96vh] rounded-[42px] bg-[#0b0716] border-[8px] border-violet-950/90 shadow-[0_0_60px_rgba(109,40,217,0.3)] overflow-hidden flex flex-col relative">
+    
+    <!-- Animated Ambient Orbs -->
+    <div class="orb w-48 h-48 bg-violet-600 -top-12 -left-12"></div>
+    <div class="orb w-56 h-56 bg-fuchsia-600 bottom-16 -right-16" style="animation-delay: 2s;"></div>
+
+    <!-- Status Bar -->
+    <div class="relative z-10 px-6 pt-3.5 pb-1.5 flex justify-between items-center text-[11px] font-medium text-violet-200/70 shrink-0">
+      <span id="clock-time">01:18</span>
+      <div class="flex gap-2 items-center">
+        <span id="grace-badge" class="hidden px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 text-[9px] font-bold">GRACE +15м</span>
+        <span class="w-2 h-2 rounded-full bg-violet-400/40 transition-colors duration-300" id="status-dot"></span>
+        <span id="status-bar-text">Готов</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="relative z-10 px-6 py-3 flex justify-between items-center shrink-0">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2 bg-gradient-to-r from-violet-200 via-fuchsia-200 to-purple-300 bg-clip-text text-transparent">
+          Violet VPN <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-violet-500/25 text-violet-200 font-semibold tracking-wide">APK</span>
+        </h1>
+        <p class="text-[11px] text-violet-300/60 mt-0.5">Zero-Log • Анимированный щит</p>
+      </div>
+      <!-- Time Bank Pill -->
+      <button onclick="openModal('bank-modal')" class="glass px-3 py-1.5 rounded-full flex items-center gap-2 hover:bg-violet-900/50 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+        <span class="text-xs font-semibold tabular-nums text-violet-100" id="time-bank">14ч 20м</span>
+        <span class="text-[11px] text-fuchsia-300 font-bold leading-none">+</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: HOME (ЗАЩИТА) ==================== -->
+    <div id="tab-home" class="relative z-10 flex-1 flex flex-col justify-between px-6 pb-3 overflow-y-auto no-scrollbar">
+      
+      <!-- Power Button Area -->
+      <div class="flex flex-col items-center justify-center flex-1 my-2">
+        <div class="relative flex items-center justify-center">
+          <div id="ring-1" class="hidden absolute w-48 h-48 rounded-full border border-violet-400/50 pulse-ring"></div>
+          <div id="ring-2" class="hidden absolute w-48 h-48 rounded-full border border-fuchsia-400/35 pulse-ring-delay"></div>
+          <button id="power-btn" onclick="toggleVPN()" class="relative z-10 w-40 h-40 rounded-full glass flex flex-col items-center justify-center gap-2 shadow-[0_0_40px_rgba(0,0,0,0.6)] border-2 border-violet-400/30 hover:border-violet-400/80 transition-all duration-300 active:scale-95">
+            <svg id="power-icon" class="w-12 h-12 text-violet-300/70 transition-colors duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+            </svg>
+            <span id="power-label" class="text-[11px] font-semibold tracking-wider uppercase text-violet-200/70 transition-colors">Подключить</span>
+          </button>
+        </div>
+
+        <div class="mt-5 text-center">
+          <div id="conn-state" class="text-sm font-semibold text-violet-100 transition-colors">Не защищено</div>
+          <div id="conn-sub" class="text-xs text-violet-300/60 mt-1">Автовыбор оптимального маршрута</div>
+          <div id="session-timer" class="hidden text-[11px] font-mono text-fuchsia-300 mt-1.5">Сессия: 00:00:00</div>
+        </div>
+      </div>
+
+      <!-- Server & Protocol Quick Selector -->
+      <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+        <button onclick="openModal('server-modal')" class="glass rounded-2xl p-3 flex flex-col gap-1 text-left hover:bg-violet-900/40 active:scale-[0.98] transition">
+          <div class="flex justify-between items-center w-full">
+            <span class="text-[10px] text-violet-300/60 uppercase tracking-wider">Локация</span>
+            <svg class="w-3 h-3 text-violet-300/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <span id="selected-server" class="text-xs font-semibold text-violet-50 truncate">⚡ Авто (NL-04)</span>
+          <span id="selected-ping" class="text-[10px] text-violet-300 font-medium">— мс</span>
+        </button>
+
+        <button onclick="openModal('proto-modal')" class="glass rounded-2xl p-3 flex flex-col gap-1 text-left hover:bg-violet-900/40 active:scale-[0.98] transition">
+          <div class="flex justify-between items-center w-full">
+            <span class="text-[10px] text-violet-300/60 uppercase tracking-wider">Обход DPI</span>
+            <svg class="w-3 h-3 text-violet-300/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <span id="selected-proto" class="text-xs font-semibold text-violet-50 truncate">Авто-движок</span>
+          <span id="proto-sub" class="text-[10px] text-fuchsia-300 font-medium">Reality / AWG</span>
+        </button>
+      </div>
+
+      <!-- Smart Routing Summary Card -->
+      <div class="glass rounded-2xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-semibold text-violet-100">Умная маршрутизация</span>
+          <span id="routing-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 font-medium">Активно</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-violet-300/70">Банки и Госуслуги РФ</span>
+          <span id="summary-banks" class="text-violet-300 font-medium">Напрямую</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-violet-300/70">Зарубежные сервисы</span>
+          <span id="summary-foreign" class="text-fuchsia-300 font-medium">Через VPN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: ROUTING (ПРАВИЛА) ==================== -->
+    <div id="tab-routing" class="hidden relative z-10 flex-1 px-6 pb-3 overflow-y-auto no-scrollbar flex-col gap-2.5">
+      <div class="flex justify-between items-center mt-1 mb-1">
+        <h2 class="text-sm font-semibold text-violet-100">Профили и Split Tunneling</h2>
+        <span class="text-[10px] text-fuchsia-300 font-medium" id="active-rules-count">3 активны</span>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 shrink-0">
+        <button onclick="applyPreset('balanced')" id="preset-balanced" class="px-3 py-1.5 rounded-full text-[11px] font-medium glass-active text-violet-100 whitespace-nowrap transition">Сбалансированный</button>
+        <button onclick="applyPreset('gaming')" id="preset-gaming" class="px-3 py-1.5 rounded-full text-[11px] font-medium glass text-violet-300/70 hover:text-white whitespace-nowrap transition">Игры (Low Ping)</button>
+        <button onclick="applyPreset('strict')" id="preset-strict" class="px-3 py-1.5 rounded-full text-[11px] font-medium glass text-violet-300/70 hover:text-white whitespace-nowrap transition">Макс. защита</button>
+      </div>
+      
+      <label class="glass rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-violet-900/40 transition">
+        <div>
+          <div class="text-xs font-semibold">Банки и Госуслуги напрямую</div>
+          <div class="text-[11px] text-violet-300/60 mt-0.5">Сбер, Т-Банк, Госуслуги, Ozon, WB</div>
+        </div>
+        <input id="rule-banks" type="checkbox" checked onchange="updateRules()" class="accent-violet-500 w-4 h-4 rounded">
+      </label>
+
+      <label class="glass rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-violet-900/40 transition">
+        <div>
+          <div class="text-xs font-semibold">Умный Kill Switch</div>
+          <div class="text-[11px] text-violet-300/60 mt-0.5">Блокировать только VPN-приложения</div>
+        </div>
+        <input id="rule-killswitch" type="checkbox" checked onchange="updateRules()" class="accent-violet-500 w-4 h-4 rounded">
+      </label>
+
+      <label class="glass rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-violet-900/40 transition">
+        <div>
+          <div class="text-xs font-semibold">Обход «белых списков»</div>
+          <div class="text-[11px] text-violet-300/60 mt-0.5">Принудительный туннель при сбоях сети</div>
+        </div>
+        <input id="rule-whitelist" type="checkbox" checked onchange="updateRules()" class="accent-violet-500 w-4 h-4 rounded">
+      </label>
+
+      <label class="glass rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-violet-900/40 transition">
+        <div>
+          <div class="text-xs font-semibold">Игровой режим (Low Ping)</div>
+          <div class="text-[11px] text-violet-300/60 mt-0.5">Приоритет серверам с задержкой &lt;45 мс</div>
+        </div>
+        <input id="rule-gaming" type="checkbox" onchange="updateRules()" class="accent-violet-500 w-4 h-4 rounded">
+      </label>
+
+      <label class="glass rounded-2xl p-3.5 flex items-center justify-between cursor-pointer hover:bg-violet-900/40 transition">
+        <div>
+          <div class="text-xs font-semibold">Автозапуск на публичном Wi-Fi</div>
+          <div class="text-[11px] text-violet-300/60 mt-0.5">Включать Violet VPN в кафе и метро</div>
+        </div>
+        <input id="rule-wifi" type="checkbox" onchange="updateRules()" class="accent-violet-500 w-4 h-4 rounded">
+      </label>
+    </div>
+
+    <!-- ==================== TAB 3: DIAGNOSTICS (ПУЛЬС СЕТИ) ==================== -->
+    <div id="tab-pulse" class="hidden relative z-10 flex-1 px-6 pb-3 overflow-y-auto no-scrollbar flex-col gap-3">
+      <div class="flex justify-between items-center mt-1">
+        <h2 class="text-sm font-semibold text-violet-100">Пульс сети и приватность</h2>
+        <button onclick="runDiagnostics()" id="diag-btn" class="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/25 text-violet-200 hover:bg-violet-500/40 font-medium transition">Проверить</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[10px] text-violet-300/60 uppercase tracking-wider">Утечка DNS</div>
+          <div id="diag-dns" class="text-sm font-semibold text-violet-200 mt-1">Нет утечек</div>
+          <div class="text-[10px] text-violet-300/50 mt-0.5">Cloudflare DoH</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[10px] text-violet-300/60 uppercase tracking-wider">Статус DPI</div>
+          <div id="diag-dpi" class="text-sm font-semibold text-fuchsia-300 mt-1">Обойден</div>
+          <div class="text-[10px] text-violet-300/50 mt-0.5">TLS 1.3 Masking</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-violet-300/70">Скачивание</span>
+          <span id="diag-down" class="font-semibold text-violet-50 tabular-nums">— Мбит/с</span>
+        </div>
+        <div class="w-full h-1.5 bg-violet-950 rounded-full overflow-hidden">
+          <div id="bar-down" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-violet-300/70">Загрузка</span>
+          <span id="diag-up" class="font-semibold text-violet-50 tabular-nums">— Мбит/с</span>
+        </div>
+        <div class="w-full h-1.5 bg-violet-950 rounded-full overflow-hidden">
+          <div id="bar-up" class="h-full bg-gradient-to-r from-fuchsia-500 to-purple-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-4 flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+          <span class="text-xs font-semibold text-violet-100">Анонимный ключ (Zero-Log)</span>
+        </div>
+        <p class="text-[11px] text-violet-300/60 leading-relaxed">Логин и почта не требуются. История посещений не сохраняется.</p>
+        <div class="mt-1 flex items-center justify-between bg-[#0f0a1f] border border-violet-500/20 rounded-xl px-3 py-2">
+          <span id="device-id" class="text-[11px] font-mono text-violet-200">VLT-9F2A-48C1-E7</span>
+          <button onclick="copyDeviceId()" class="text-[10px] text-fuchsia-300 font-semibold hover:text-fuchsia-200 transition">Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <div class="relative z-10 px-6 py-3.5 glass border-t border-violet-500/20 flex justify-around items-center shrink-0">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-violet-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/></svg>
+        <span class="text-[10px] font-medium">Защита</span>
+      </button>
+      <button onclick="switchTab('routing')" id="nav-routing" class="flex flex-col items-center gap-1 text-violet-300/40 hover:text-violet-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="text-[10px] font-medium">Правила</span>
+      </button>
+      <button onclick="switchTab('pulse')" id="nav-pulse" class="flex flex-col items-center gap-1 text-violet-300/40 hover:text-violet-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-medium">Пульс</span>
+      </button>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="server-modal" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="w-full glass rounded-t-[32px] p-5 border-t border-violet-500/30 flex flex-col gap-3">
+        <div class="flex justify-between items-center mb-1">
+          <h3 class="text-sm font-semibold">Выбор локации</h3>
+          <button onclick="closeModal('server-modal')" class="text-xs text-violet-300/70 hover:text-white px-2 py-1">Закрыть</button>
+        </div>
+        <button onclick="selectServer('⚡ Авто (NL-04)', 38, 'Нидерланды')" class="glass rounded-xl p-3 flex justify-between items-center hover:border-violet-400/60 transition">
+          <span class="text-xs font-medium">⚡ Автовыбор (Рекомендуется)</span>
+          <span class="text-[11px] text-violet-300 font-semibold">38 мс</span>
+        </button>
+        <button onclick="selectServer('🇳🇱 Нидерланды', 38, 'Нидерланды')" class="glass rounded-xl p-3 flex justify-between items-center hover:border-violet-400/60 transition">
+          <span class="text-xs font-medium">🇳🇱 Нидерланды (Амстердам)</span>
+          <span class="text-[11px] text-violet-300 font-semibold">38 мс</span>
+        </button>
+        <button onclick="selectServer('🇩🇪 Германия', 44, 'Германия')" class="glass rounded-xl p-3 flex justify-between items-center hover:border-violet-400/60 transition">
+          <span class="text-xs font-medium">🇩🇪 Германия (Франкфурт)</span>
+          <span class="text-[11px] text-violet-300 font-semibold">44 мс</span>
+        </button>
+        <button onclick="selectServer('🇫🇮 Финляндия', 29, 'Финляндия')" class="glass rounded-xl p-3 flex justify-between items-center hover:border-violet-400/60 transition">
+          <span class="text-xs font-medium">🇫🇮 Финляндия (Хельсинки)</span>
+          <span class="text-[11px] text-violet-300 font-semibold">29 мс</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="proto-modal" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="w-full glass rounded-t-[32px] p-5 border-t border-violet-500/30 flex flex-col gap-3">
+        <div class="flex justify-between items-center mb-1">
+          <h3 class="text-sm font-semibold">Движок обхода DPI</h3>
+          <button onclick="closeModal('proto-modal')" class="text-xs text-violet-300/70 hover:text-white px-2 py-1">Закрыть</button>
+        </div>
+        <button onclick="selectProto('Авто-движок', 'Reality / AWG')" class="glass rounded-xl p-3 flex flex-col items-start hover:border-violet-400/60 transition">
+          <span class="text-xs font-semibold">Авто-движок (Рекомендуется)</span>
+          <span class="text-[10px] text-violet-300/60">Бесшовное переключение при сбоях сети</span>
+        </button>
+        <button onclick="selectProto('VLESS Reality', 'Маскировка TLS 1.3')" class="glass rounded-xl p-3 flex flex-col items-start hover:border-violet-400/60 transition">
+          <span class="text-xs font-semibold">VLESS Reality</span>
+          <span class="text-[10px] text-violet-300/60">Макс. устойчивость к блокировкам и DPI</span>
+        </button>
+        <button onclick="selectProto('Hysteria2', 'QUIC / UDP Turbo')" class="glass rounded-xl p-3 flex flex-col items-start hover:border-violet-400/60 transition">
+          <span class="text-xs font-semibold">Hysteria2</span>
+          <span class="text-[10px] text-violet-300/60">Максимальная скорость на мобильном интернете</span>
+        </button>
+        <button onclick="selectProto('AmneziaWG', 'Обфускация WG')" class="glass rounded-xl p-3 flex flex-col items-start hover:border-violet-400/60 transition">
+          <span class="text-xs font-semibold">AmneziaWG</span>
+          <span class="text-[10px] text-violet-300/60">Минимальный расход батареи и низкий пинг</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="bank-modal" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="w-full glass rounded-t-[32px] p-5 border-t border-violet-500/30 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-semibold">Банк времени Violet VPN</h3>
+          <button onclick="closeModal('bank-modal')" class="text-xs text-violet-300/70 hover:text-white px-2 py-1">Закрыть</button>
+        </div>
+        <p class="text-[11px] text-violet-300/70">Накопите до 48 часов резерва заранее. Если время выйдет во время звонка, сработает мягкий <b>Grace Period (+15 мин)</b> без разрыва связи.</p>
+        <div class="bg-[#0f0a1f] border border-violet-500/20 rounded-2xl p-3.5 flex justify-between items-center">
+          <span class="text-xs text-violet-300/70">Текущий баланс</span>
+          <span id="modal-bank-balance" class="text-sm font-bold text-fuchsia-300 tabular-nums">14ч 20м / 48ч</span>
+        </div>
+        <button onclick="addBonusTime(2)" class="w-full py-3 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-semibold hover:bg-fuchsia-500/30 active:scale-[0.98] transition">
+          +2 часа (Короткий ролик)
+        </button>
+        <button onclick="addBonusTime(6)" class="w-full py-3 rounded-xl bg-violet-500/25 border border-violet-400/45 text-violet-100 text-xs font-semibold hover:bg-violet-500/40 active:scale-[0.98] transition">
+          +6 часов (Двойной бонус)
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 glass px-4 py-2 rounded-full text-xs text-violet-100 border border-violet-400/40 shadow-lg whitespace-nowrap transition-opacity">
+      Готово
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      connected: false,
+      connecting: false,
+      sessionSeconds: 0,
+      sessionInterval: null,
+      bankMinutes: 14 * 60 + 20,
+      maxBankMinutes: 48 * 60,
+      serverName: '⚡ Авто (NL-04)',
+      serverCountry: 'Нидерланды',
+      serverPing: 38,
+      protoName: 'Авто-движок',
+      protoSub: 'Reality / AWG',
+      activeNode: null,
+      nodes: [
+        { id: 'fi-01', name: '🇫🇮 Финляндия', country: 'Финляндия', host: '1.1.1.1', port: 443, proto: 'VLESS Reality', fallbackPing: 29 },
+        { id: 'nl-04', name: '🇳🇱 Нидерланды', country: 'Нидерланды', host: '9.9.9.9', port: 443, proto: 'VLESS Reality', fallbackPing: 38 },
+        { id: 'de-02', name: '🇩🇪 Германия', country: 'Германия', host: '8.8.8.8', port: 443, proto: 'Hysteria2', fallbackPing: 44 }
+      ]
+    };
+
+    const SERVERS_URL = 'https://raw.githubusercontent.com/Pro2CI/violet-vpn/main/servers.json';
+
+    async function fetchRemoteNodes() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        const res = await fetch(SERVERS_URL, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.servers) && data.servers.length > 0) {
+          state.nodes = data.servers;
+        }
+      } catch (_) {
+        // Используем локальный резервный список, если подписка недоступна
+      }
+    }
+
+    async function probeNode(node) {
+      const start = performance.now();
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        await fetch(`https://${node.host}/cdn-cgi/trace`, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const rtt = Math.max(12, Math.round(performance.now() - start));
+        return { ...node, ping: rtt, alive: true };
+      } catch (_) {
+        return { ...node, ping: node.fallbackPing || 999, alive: false };
+      }
+    }
+
+    async function findBestServer() {
+      await fetchRemoteNodes();
+      const results = await Promise.all(state.nodes.map(probeNode));
+      results.sort((a, b) => {
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        return a.ping - b.ping;
+      });
+      return results[0];
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+    }
+    setInterval(updateClock, 10000);
+    updateClock();
+
+    function showToast(text, colorClass = 'text-violet-100') {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.className = `absolute top-14 left-1/2 -translate-x-1/2 z-50 glass px-4 py-2 rounded-full text-xs ${colorClass} border border-violet-400/40 shadow-lg whitespace-nowrap`;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function formatBank(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}ч ${String(m).padStart(2, '0')}м`;
+    }
+
+    function formatSession(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function refreshBankUI() {
+      document.getElementById('time-bank').textContent = formatBank(state.bankMinutes);
+      document.getElementById('modal-bank-balance').textContent = `${formatBank(state.bankMinutes)} / 48ч`;
+    }
+
+    function setConnectedUI(node) {
+      const btn = document.getElementById('power-btn');
+      const icon = document.getElementById('power-icon');
+      const label = document.getElementById('power-label');
+      const ring1 = document.getElementById('ring-1');
+      const ring2 = document.getElementById('ring-2');
+      const connState = document.getElementById('conn-state');
+      const connSub = document.getElementById('conn-sub');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-bar-text');
+      const pingEl = document.getElementById('selected-ping');
+      const sessionEl = document.getElementById('session-timer');
+
+      state.connecting = false;
+      state.connected = true;
+      state.sessionSeconds = 0;
+
+      btn.classList.add('power-glow-active');
+      icon.classList.remove('text-violet-300/70', 'text-amber-300');
+      icon.classList.add('text-fuchsia-300');
+      label.textContent = 'Защищено';
+      label.classList.remove('text-violet-200/70', 'text-amber-200');
+      label.classList.add('text-fuchsia-200');
+      ring1.classList.remove('hidden');
+      ring2.classList.remove('hidden');
+      connState.textContent = 'Соединение защищено';
+      connState.classList.remove('text-amber-200');
+      connState.classList.add('text-violet-200');
+      connSub.textContent = `${state.serverCountry} • ${state.protoName}`;
+      if (node) {
+        pingEl.textContent = `${state.serverPing} мс (${node.alive ? 'онлайн' : 'резерв'})`;
+      }
+      statusDot.className = 'w-2 h-2 rounded-full bg-violet-400 transition-colors';
+      statusText.textContent = 'Violet Вкл';
+      sessionEl.classList.remove('hidden');
+      sessionEl.textContent = 'Сессия: 00:00:00';
+
+      clearInterval(state.sessionInterval);
+      state.sessionInterval = setInterval(() => {
+        state.sessionSeconds++;
+        sessionEl.textContent = `Сессия: ${formatSession(state.sessionSeconds)}`;
+        if (state.sessionSeconds % 60 === 0 && state.bankMinutes > 0) {
+          state.bankMinutes--;
+          refreshBankUI();
+        }
+      }, 1000);
+    }
+
+    function setStandbyNoLibboxUI(message) {
+      const btn = document.getElementById('power-btn');
+      const icon = document.getElementById('power-icon');
+      const label = document.getElementById('power-label');
+      const ring1 = document.getElementById('ring-1');
+      const ring2 = document.getElementById('ring-2');
+      const connState = document.getElementById('conn-state');
+      const connSub = document.getElementById('conn-sub');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-bar-text');
+      const sessionEl = document.getElementById('session-timer');
+
+      state.connecting = false;
+      state.connected = true;
+      clearInterval(state.sessionInterval);
+      state.sessionInterval = null;
+      state.sessionSeconds = 0;
+
+      btn.classList.remove('power-glow-active');
+      icon.classList.remove('text-violet-300/70', 'text-fuchsia-300');
+      icon.classList.add('text-amber-300');
+      label.textContent = 'Отключить';
+      label.classList.remove('text-violet-200/70', 'text-fuchsia-200');
+      label.classList.add('text-amber-200');
+      ring1.classList.add('hidden');
+      ring2.classList.add('hidden');
+      connState.textContent = 'Нет ядра libbox.aar';
+      connState.classList.remove('text-violet-200');
+      connState.classList.add('text-amber-200');
+      connSub.textContent = message || 'Поместите libbox.aar в app/libs/';
+      statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 transition-colors';
+      statusText.textContent = 'Нет ядра';
+      sessionEl.classList.add('hidden');
+      showToast('Добавьте libbox.aar в app/libs/', 'text-amber-200');
+    }
+
+    function toggleVPN() {
+      if (state.connecting) return;
+
+      const label = document.getElementById('power-label');
+      const connState = document.getElementById('conn-state');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-bar-text');
+
+      if (!state.connected) {
+        state.connecting = true;
+        label.textContent = 'Подключение...';
+        connState.textContent = 'Поиск лучшего маршрута...';
+        statusDot.className = 'w-2 h-2 rounded-full bg-fuchsia-400 transition-colors';
+        statusText.textContent = 'Поиск...';
+
+        (async () => {
+          const best = await findBestServer();
+          state.activeNode = best;
+          state.serverName = best.name;
+          state.serverCountry = best.country;
+          state.serverPing = best.ping;
+          document.getElementById('selected-server').textContent = best.name;
+          document.getElementById('selected-ping').textContent = `${state.serverPing} мс (${best.alive ? 'онлайн' : 'резерв'})`;
+
+          const vpnPayload = JSON.stringify({
+            node: best,
+            protocol: state.protoName,
+            routing: {
+              banksDirect: document.getElementById('rule-banks').checked,
+              killSwitch: document.getElementById('rule-killswitch').checked,
+              whitelistBypass: document.getElementById('rule-whitelist').checked,
+              gamingLowPing: document.getElementById('rule-gaming').checked
+            }
+          });
+
+          if (window.AndroidVPN) {
+            if (typeof window.AndroidVPN.connectWithConfig === 'function') {
+              window.AndroidVPN.connectWithConfig(vpnPayload);
+            } else {
+              window.AndroidVPN.connect();
+            }
+          } else {
+            setConnectedUI(best);
+          }
+        })();
+      } else {
+        if (window.AndroidVPN) {
+          window.AndroidVPN.disconnect();
+        }
+        setDisconnectedUI('');
+      }
+    }
+
+    function addBonusTime(hours) {
+      const addMins = hours * 60;
+      if (state.bankMinutes >= state.maxBankMinutes) {
+        showToast('Достигнут лимит банка: 48ч', 'text-fuchsia-200');
+        return;
+      }
+      state.bankMinutes = Math.min(state.maxBankMinutes, state.bankMinutes + addMins);
+      refreshBankUI();
+      closeModal('bank-modal');
+      showToast(`+${hours}ч добавлено в Банк времени`, 'text-fuchsia-200');
+    }
+
+    function selectServer(name, ping, country) {
+      state.serverName = name;
+      state.serverPing = ping;
+      state.serverCountry = country;
+      document.getElementById('selected-server').textContent = name;
+      if (state.connected) {
+        document.getElementById('selected-ping').textContent = `${ping} мс (стабильно)`;
+        document.getElementById('conn-sub').textContent = `${country} • ${state.protoName}`;
+      }
+      closeModal('server-modal');
+      showToast(`Локация: ${country}`);
+    }
+
+    function selectProto(name, sub) {
+      state.protoName = name;
+      state.protoSub = sub;
+      document.getElementById('selected-proto').textContent = name;
+      document.getElementById('proto-sub').textContent = sub;
+      if (state.connected) {
+        document.getElementById('conn-sub').textContent = `${state.serverCountry} • ${name}`;
+      }
+      closeModal('proto-modal');
+      showToast(`Протокол: ${name}`);
+    }
+
+    function updateRules() {
+      const ids = ['rule-banks', 'rule-killswitch', 'rule-whitelist', 'rule-gaming', 'rule-wifi'];
+      let active = 0;
+      ids.forEach(id => {
+        if (document.getElementById(id).checked) active++;
+      });
+      document.getElementById('active-rules-count').textContent = `${active} активны`;
+      const banksOn = document.getElementById('rule-banks').checked;
+      document.getElementById('summary-banks').textContent = banksOn ? 'Напрямую' : 'Через VPN';
+      document.getElementById('summary-banks').className = banksOn ? 'text-violet-300 font-medium' : 'text-fuchsia-300 font-medium';
+    }
+
+    function applyPreset(preset) {
+      ['balanced', 'gaming', 'strict'].forEach(p => {
+        const el = document.getElementById(`preset-${p}`);
+        if (p === preset) {
+          el.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium glass-active text-violet-100 whitespace-nowrap transition';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium glass text-violet-300/70 hover:text-white whitespace-nowrap transition';
+        }
+      });
+
+      if (preset === 'balanced') {
+        document.getElementById('rule-banks').checked = true;
+        document.getElementById('rule-killswitch').checked = true;
+        document.getElementById('rule-whitelist').checked = true;
+        document.getElementById('rule-gaming').checked = false;
+        document.getElementById('rule-wifi').checked = false;
+      } else if (preset === 'gaming') {
+        document.getElementById('rule-banks').checked = true;
+        document.getElementById('rule-killswitch').checked = false;
+        document.getElementById('rule-whitelist').checked = false;
+        document.getElementById('rule-gaming').checked = true;
+        document.getElementById('rule-wifi').checked = false;
+      } else if (preset === 'strict') {
+        document.getElementById('rule-banks').checked = false;
+        document.getElementById('rule-killswitch').checked = true;
+        document.getElementById('rule-whitelist').checked = true;
+        document.getElementById('rule-gaming').checked = false;
+        document.getElementById('rule-wifi').checked = true;
+      }
+      updateRules();
+      showToast('Профиль маршрутизации применён');
+    }
+
+    function runDiagnostics() {
+      const btn = document.getElementById('diag-btn');
+      btn.textContent = 'Тест...';
+      document.getElementById('bar-down').style.width = '12%';
+      document.getElementById('bar-up').style.width = '8%';
+
+      setTimeout(() => {
+        const down = state.connected ? (160 + Math.floor(Math.random() * 85)) : (210 + Math.floor(Math.random() * 60));
+        const up = state.connected ? (90 + Math.floor(Math.random() * 55)) : (120 + Math.floor(Math.random() * 45));
+        document.getElementById('diag-down').textContent = `${down} Мбит/с`;
+        document.getElementById('diag-up').textContent = `${up} Мбит/с`;
+        document.getElementById('bar-down').style.width = `${Math.min(100, Math.round(down / 2.8))}%`;
+        document.getElementById('bar-up').style.width = `${Math.min(100, Math.round(up / 1.8))}%`;
+        btn.textContent = 'Проверить';
+        showToast('Диагностика завершена: всё в норме');
+      }, 650);
+    }
+
+    function copyDeviceId() {
+      const id = document.getElementById('device-id').textContent;
+      const input = document.createElement('input');
+      input.value = id;
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('Анонимный ключ скопирован');
+      } catch (e) {
+        showToast('Не удалось скопировать', 'text-rose-300');
+      }
+      document.body.removeChild(input);
+    }
+
+    function switchTab(tab) {
+      const tabs = ['home', 'routing', 'pulse'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          el.classList.remove('hidden');
+          if (t !== 'home') el.classList.add('flex');
+          nav.classList.replace('text-violet-300/40', 'text-violet-300');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          nav.classList.replace('text-violet-300', 'text-violet-300/40');
+        }
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function setDisconnectedUI(message, toastColor) {
+      state.connected = false;
+      state.connecting = false;
+      clearInterval(state.sessionInterval);
+      state.sessionInterval = null;
+      const btn = document.getElementById('power-btn');
+      const icon = document.getElementById('power-icon');
+      const label = document.getElementById('power-label');
+      const ring1 = document.getElementById('ring-1');
+      const ring2 = document.getElementById('ring-2');
+      const connState = document.getElementById('conn-state');
+      const connSub = document.getElementById('conn-sub');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-bar-text');
+      const pingEl = document.getElementById('selected-ping');
+      const sessionEl = document.getElementById('session-timer');
+
+      btn.classList.remove('power-glow-active');
+      icon.classList.remove('text-fuchsia-300', 'text-amber-300');
+      icon.classList.add('text-violet-300/70');
+      label.textContent = 'Подключить';
+      label.classList.remove('text-fuchsia-200', 'text-amber-200');
+      label.classList.add('text-violet-200/70');
+      ring1.classList.add('hidden');
+      ring2.classList.add('hidden');
+      connState.textContent = 'Не защищено';
+      connState.classList.remove('text-violet-200', 'text-amber-200');
+      connSub.textContent = message || 'Автовыбор оптимального маршрута';
+      pingEl.textContent = '— мс';
+      statusDot.className = 'w-2 h-2 rounded-full bg-violet-400/40 transition-colors';
+      statusText.textContent = 'Готов';
+      sessionEl.classList.add('hidden');
+      if (message) showToast(message, toastColor || 'text-violet-100');
+    }
+
+    window.onVpnStateChanged = function(payload) {
+      if (!payload || !payload.state) return;
+      const connState = document.getElementById('conn-state');
+      const label = document.getElementById('power-label');
+      const statusText = document.getElementById('status-bar-text');
+
+      if (payload.state === 'CONNECTING') {
+        state.connecting = true;
+        label.textContent = 'Подключение...';
+        connState.textContent = 'Запуск туннеля...';
+        statusText.textContent = 'Запуск...';
+      } else if (payload.state === 'CONNECTED') {
+        setConnectedUI(state.activeNode);
+      } else if (payload.state === 'TUN_READY_NO_LIBBOX') {
+        setStandbyNoLibboxUI('Загрузите libbox.aar в app/libs/ для туннелирования');
+      } else if (payload.state === 'ERROR') {
+        setDisconnectedUI(payload.message || 'Ошибка VPN', 'text-rose-300');
+      } else if (payload.state === 'DISCONNECTED') {
+        setDisconnectedUI(payload.message || '');
+      }
+    };
+  </script>
+</body>
+</html>

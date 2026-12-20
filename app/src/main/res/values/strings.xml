@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Violet VPN</string>
+    <string name="vpn_notification_channel_name">VPN Connection Status</string>
+    <string name="vpn_notification_channel_desc">Shows ongoing status and disconnect control for the active Violet VPN tunnel</string>
+    <string name="vpn_status_connecting">Connecting…</string>
+    <string name="vpn_status_connected">Connected • %1$s</string>
+    <string name="vpn_status_tun_only">Interface ready (libbox.aar missing) • %1$s</string>
+    <string name="vpn_status_disconnected">Disconnected</string>
+    <string name="vpn_status_error">Tunnel error: %1$s</string>
+    <string name="vpn_action_disconnect">Disconnect</string>
+</resources>

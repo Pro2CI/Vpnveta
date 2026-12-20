@@ -1,0 +1,31 @@
+{
+  "servers": [
+    {
+      "id": "fi-01",
+      "name": "🇫🇮 Финляндия",
+      "country": "Финляндия",
+      "host": "fi-node.example.com",
+      "port": 443,
+      "proto": "VLESS Reality",
+      "fallbackPing": 29
+    },
+    {
+      "id": "nl-04",
+      "name": "🇳🇱 Нидерланды",
+      "country": "Нидерланды",
+      "host": "nl-node.example.com",
+      "port": 443,
+      "proto": "VLESS Reality",
+      "fallbackPing": 38
+    },
+    {
+      "id": "de-02",
+      "name": "🇩🇪 Германия",
+      "country": "Германия",
+      "host": "de-node.example.com",
+      "port": 443,
+      "proto": "Hysteria2",
+      "fallbackPing": 44
+    }
+  ]
+}
